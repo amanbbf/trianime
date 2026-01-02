@@ -1,0 +1,853 @@
+<?php // TRIANIME shell ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRIANIME | Stream the Multiverse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-dark: #0a0a0a;
+      --bg-mid: #121212;
+      --bg-soft: #1e1e1e;
+      --accent: #ffbade;
+    }
+    * {
+      scrollbar-color: var(--accent) rgba(255, 255, 255, 0.06);
+      scrollbar-width: thin;
+    }
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    *::-webkit-scrollbar-thumb {
+      background: linear-gradient(145deg, rgba(255, 186, 222, 0.9), rgba(255, 186, 222, 0.5));
+      border-radius: 999px;
+    }
+    body {
+      font-family: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, rgba(255, 186, 222, 0.12), transparent 45%), var(--bg-dark);
+      color: #f4f4f5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      backdrop-filter: blur(16px);
+      background: rgba(12, 12, 12, 0.72);
+      border: 1px solid rgba(255, 186, 222, 0.2);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    }
+    .fade-in {
+      animation: fadeIn 0.6s ease forwards;
+      opacity: 0;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .hero-slide {
+      transition: opacity 600ms ease, transform 600ms ease;
+    }
+    .hero-slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(0, 0, 0, 0.85) 25%, rgba(10, 10, 10, 0.35) 70%);
+      border-radius: 1.5rem;
+    }
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      transition: border-color 200ms ease, background 200ms ease, color 200ms ease;
+    }
+    .chip.active {
+      border-color: var(--accent);
+      background: rgba(255, 186, 222, 0.18);
+      color: var(--accent);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(255, 186, 222, 0.95), rgba(255, 186, 222, 0.7));
+      color: #121212;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255, 186, 222, 0.35);
+    }
+    .nav-link {
+      transition: color 200ms ease;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .nav-link.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--bg-dark)]">
+  <header class="fixed inset-x-0 top-0 z-50">
+    <nav class="glass-panel mx-auto mt-4 flex max-w-6xl items-center justify-between rounded-3xl px-5 py-3">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl font-bold tracking-tight text-[var(--accent)]">TRIANIME</span>
+        <span class="hidden text-sm text-neutral-400 sm:block">Stream the multiverse</span>
+      </div>
+      <div class="hidden items-center gap-6 md:flex">
+        <a href="#" data-route="home" class="nav-link text-sm font-medium">Home</a>
+        <a href="#" data-route="browse" class="nav-link text-sm font-medium">Browse</a>
+        <a href="#" data-route="watch" class="nav-link text-sm font-medium">Watch</a>
+        <a href="#" data-route="search" class="nav-link text-sm font-medium">Search</a>
+      </div>
+      <button id="hamburgerBtn" class="md:hidden" aria-label="Open navigation">
+        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </nav>
+    <div id="mobileNav" class="glass-panel mx-auto mt-2 hidden max-w-6xl flex-col rounded-3xl px-5 py-4 md:hidden">
+      <a href="#" data-route="home" class="nav-link block py-2 text-sm font-medium">Home</a>
+      <a href="#" data-route="browse" class="nav-link block py-2 text-sm font-medium">Browse</a>
+      <a href="#" data-route="watch" class="nav-link block py-2 text-sm font-medium">Watch</a>
+      <a href="#" data-route="search" class="nav-link block py-2 text-sm font-medium">Search</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 pb-20 pt-32">
+    <section id="homeSection" data-section="home" class="space-y-10">
+      <div class="fade-in">
+        <div id="heroSlider" class="relative h-[420px] overflow-hidden rounded-3xl border border-white/5 bg-[var(--bg-mid)] md:h-[520px]">
+          <div class="flex h-full items-center justify-center text-sm text-neutral-400">Fetching top airing anime...</div>
+        </div>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-semibold">Latest Airing</h2>
+            <button data-route="browse" class="text-sm text-[var(--accent)]">View all</button>
+          </div>
+          <div id="latestGrid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="glass-panel animate-pulse rounded-2xl p-6 text-sm text-neutral-500">Loading airing anime...</div>
+          </div>
+        </div>
+        <div class="space-y-6">
+          <div class="glass-panel rounded-3xl p-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold">Upcoming Soon</h3>
+              <span class="text-xs text-neutral-400">Auto-updating</span>
+            </div>
+            <ul id="upcomingList" class="mt-4 space-y-4 text-sm">
+              <li class="text-neutral-500">Fetching upcoming releases...</li>
+            </ul>
+          </div>
+          <div class="glass-panel rounded-3xl p-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold">Genres</h3>
+              <span class="text-xs text-neutral-400">Pick a vibe</span>
+            </div>
+            <div id="genreTags" class="mt-4 flex flex-wrap gap-2 text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="browseSection" data-section="browse" class="hidden space-y-8">
+      <div class="flex flex-col gap-4 rounded-3xl border border-white/5 bg-[var(--bg-mid)] p-6">
+        <div>
+          <p class="text-sm text-[var(--accent)]">Browse Library</p>
+          <h2 class="text-2xl font-semibold">Discover something new</h2>
+          <p id="browseSummary" class="text-sm text-neutral-400">Curated by filters you choose.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button class="chip rounded-full px-4 py-2 text-sm" data-browse-filter="top">Top Rated</button>
+          <button class="chip rounded-full px-4 py-2 text-sm" data-browse-filter="movie">Movies</button>
+          <button class="chip rounded-full px-4 py-2 text-sm" data-browse-filter="airing">Airing</button>
+        </div>
+        <div>
+          <p class="mb-2 text-xs uppercase tracking-widest text-neutral-400">Filter by genre</p>
+          <div id="browseGenreTags" class="flex flex-wrap gap-2 text-sm"></div>
+        </div>
+      </div>
+      <div id="browseGrid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="glass-panel animate-pulse rounded-3xl p-8 text-sm text-neutral-500">Loading library...</div>
+      </div>
+      <div class="flex items-center justify-between rounded-3xl border border-white/5 bg-[var(--bg-mid)] px-6 py-4">
+        <button id="prevPage" data-page-move="prev" class="chip rounded-full px-5 py-2 text-sm disabled:opacity-40">Prev</button>
+        <p class="text-sm text-neutral-400">Page <span id="currentPage">1</span></p>
+        <button id="nextPage" data-page-move="next" class="chip rounded-full px-5 py-2 text-sm disabled:opacity-40">Next</button>
+      </div>
+    </section>
+
+    <section id="watchSection" data-section="watch" class="hidden space-y-6">
+      <div class="rounded-3xl border border-white/5 bg-[var(--bg-mid)] p-6">
+        <p class="text-sm text-[var(--accent)]">Watch Center</p>
+        <h2 class="text-2xl font-semibold">Stream episodes instantly</h2>
+        <p class="text-sm text-neutral-400">Pick any anime card to begin watching.</p>
+      </div>
+      <div id="watchContent" class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+        <div class="glass-panel rounded-3xl p-6 text-neutral-500">Select an anime to start playback.</div>
+        <div class="glass-panel rounded-3xl p-6 text-neutral-500">Episodes will appear here.</div>
+      </div>
+    </section>
+
+    <section id="searchSection" data-section="search" class="hidden space-y-8">
+      <div class="rounded-3xl border border-white/5 bg-[var(--bg-mid)] p-6">
+        <p class="text-sm text-[var(--accent)]">Search the vault</p>
+        <form id="searchForm" class="mt-4 flex flex-col gap-3 sm:flex-row">
+          <input id="searchInput" type="text" placeholder="Try 'Jujutsu Kaisen'" class="w-full rounded-2xl border border-white/10 bg-[var(--bg-soft)]/70 px-4 py-3 text-sm focus:border-[var(--accent)] focus:outline-none" required />
+          <button type="submit" class="btn-primary px-6 py-3 text-sm">Search</button>
+        </form>
+        <p class="mt-3 text-xs text-neutral-500">Powered by Jikan API v4 • No account required</p>
+      </div>
+      <div id="searchResults" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="glass-panel rounded-3xl p-8 text-sm text-neutral-500">Use the search bar to explore the multiverse.</div>
+      </div>
+    </section>
+  </main>
+
+  <template id="animeCardTemplate">
+    <article class="card glass-panel flex h-full flex-col overflow-hidden rounded-3xl">
+      <div class="relative h-48 w-full overflow-hidden">
+        <img src="" alt="" class="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+        <div class="absolute inset-x-3 top-3 flex items-center justify-between text-xs font-medium">
+          <span class="rounded-full bg-black/70 px-3 py-1">Score: <span class="score">0</span></span>
+          <span class="rounded-full bg-black/70 px-3 py-1 text-[var(--accent)]">Type</span>
+        </div>
+      </div>
+      <div class="flex flex-1 flex-col gap-3 p-5">
+        <div>
+          <h3 class="line-clamp-1 text-lg font-semibold">Title</h3>
+          <p class="line-clamp-2 text-sm text-neutral-400">Synopsis</p>
+        </div>
+        <div class="flex items-center justify-between text-xs text-neutral-400">
+          <span class="episodes">00 Ep</span>
+          <span class="status">Status</span>
+        </div>
+        <button class="btn-primary mt-auto w-full px-4 py-2 text-sm">Watch Now</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const API_BASE = "https://api.jikan.moe/v4";
+    const SAMPLE_VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+    const GENRES = [
+      { id: 1, name: "Action" },
+      { id: 2, name: "Adventure" },
+      { id: 4, name: "Comedy" },
+      { id: 8, name: "Drama" },
+      { id: 10, name: "Fantasy" },
+      { id: 14, name: "Horror" },
+      { id: 18, name: "Mecha" },
+      { id: 19, name: "Music" },
+      { id: 22, name: "Romance" },
+      { id: 24, name: "Sci-Fi" },
+      { id: 30, name: "Sports" },
+      { id: 36, name: "Slice of Life" },
+      { id: 37, name: "Supernatural" },
+      { id: 40, name: "Psychological" },
+      { id: 54, name: "Shounen" },
+      { id: 62, name: "Isekai" }
+    ];
+
+    const state = {
+      route: "home",
+      hero: [],
+      heroIndex: 0,
+      latest: [],
+      upcoming: [],
+      browse: {
+        filter: "top",
+        genre: null,
+        genreName: null,
+        page: 1,
+        items: [],
+        hasNext: false,
+        loading: false
+      },
+      watch: {
+        anime: null,
+        selectedEpisode: 1
+      },
+      search: {
+        query: "",
+        results: [],
+        loading: false
+      }
+    };
+
+    let heroTimer = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderGenreTags("genreTags");
+      renderGenreTags("browseGenreTags");
+      attachEventListeners();
+      init();
+    });
+
+    async function init() {
+      await loadHeroSlider();
+      await loadLatestAiring();
+      await loadUpcomingList();
+      await loadBrowseLibrary();
+      renderSearchResults();
+    }
+
+    function attachEventListeners() {
+      document.querySelectorAll('[data-route]').forEach((node) => {
+        node.addEventListener('click', (event) => {
+          event.preventDefault();
+          const route = node.getAttribute('data-route');
+          navigate(route);
+          closeMobileMenu();
+        });
+      });
+
+      const hamburgerBtn = document.getElementById('hamburgerBtn');
+      if (hamburgerBtn) {
+        hamburgerBtn.addEventListener('click', () => {
+          const mobileNav = document.getElementById('mobileNav');
+          mobileNav?.classList.toggle('hidden');
+        });
+      }
+
+      document.addEventListener('click', async (event) => {
+        const heroDot = event.target.closest('[data-hero-index]');
+        if (heroDot) {
+          const idx = Number(heroDot.getAttribute('data-hero-index'));
+          setHeroIndex(idx);
+        }
+
+        const heroControl = event.target.closest('[data-hero-control]');
+        if (heroControl) {
+          const direction = heroControl.getAttribute('data-hero-control');
+          setHeroIndex(state.heroIndex + (direction === 'next' ? 1 : -1));
+        }
+
+        const watchTrigger = event.target.closest('[data-watch-id]');
+        if (watchTrigger) {
+          const animeId = watchTrigger.getAttribute('data-watch-id');
+          await loadWatchCenter(animeId);
+        }
+
+        const genreTrigger = event.target.closest('[data-genre-id]');
+        if (genreTrigger) {
+          const genreId = Number(genreTrigger.getAttribute('data-genre-id'));
+          const genreName = genreTrigger.getAttribute('data-genre-name') || 'Genre';
+          state.browse.filter = 'genre';
+          state.browse.genre = genreId;
+          state.browse.genreName = genreName;
+          state.browse.page = 1;
+          await loadBrowseLibrary();
+          navigate('browse');
+        }
+
+        const filterTrigger = event.target.closest('[data-browse-filter]');
+        if (filterTrigger) {
+          const filter = filterTrigger.getAttribute('data-browse-filter');
+          state.browse.filter = filter;
+          if (filter !== 'genre') {
+            state.browse.genre = null;
+            state.browse.genreName = null;
+          }
+          state.browse.page = 1;
+          await loadBrowseLibrary();
+        }
+
+        const paginationTrigger = event.target.closest('[data-page-move]');
+        if (paginationTrigger) {
+          const direction = paginationTrigger.getAttribute('data-page-move');
+          if (direction === 'prev' && state.browse.page > 1) {
+            state.browse.page -= 1;
+            await loadBrowseLibrary();
+          }
+          if (direction === 'next' && state.browse.hasNext) {
+            state.browse.page += 1;
+            await loadBrowseLibrary();
+          }
+        }
+
+        const episodeTrigger = event.target.closest('[data-episode-number]');
+        if (episodeTrigger) {
+          const episode = Number(episodeTrigger.getAttribute('data-episode-number'));
+          state.watch.selectedEpisode = episode;
+          renderWatchCenter();
+        }
+      });
+
+      const searchForm = document.getElementById('searchForm');
+      if (searchForm) {
+        searchForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const input = document.getElementById('searchInput');
+          const query = input.value.trim();
+          if (!query) return;
+          state.search.query = query;
+          state.search.loading = true;
+          renderSearchResults();
+          try {
+            const data = await fetchJSON(`${API_BASE}/anime?q=${encodeURIComponent(query)}&limit=12&sfw`);
+            state.search.results = data?.data ?? [];
+          } catch (error) {
+            console.error(error);
+            state.search.results = [];
+          } finally {
+            state.search.loading = false;
+            renderSearchResults();
+            navigate('search');
+          }
+        });
+      }
+    }
+
+    function closeMobileMenu() {
+      const mobileNav = document.getElementById('mobileNav');
+      if (mobileNav && !mobileNav.classList.contains('hidden')) {
+        mobileNav.classList.add('hidden');
+      }
+    }
+
+    function navigate(route) {
+      state.route = route;
+      document.querySelectorAll('[data-section]').forEach((section) => {
+        section.classList.toggle('hidden', section.getAttribute('data-section') !== route);
+      });
+      document.querySelectorAll('[data-route]').forEach((link) => {
+        const match = link.getAttribute('data-route') === route;
+        link.classList.toggle('active', match);
+      });
+      if (route === 'watch') {
+        renderWatchCenter();
+      }
+    }
+
+    async function fetchJSON(url) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Jikan error: ${response.status}`);
+      }
+      return response.json();
+    }
+
+    async function loadHeroSlider() {
+      const slider = document.getElementById('heroSlider');
+      try {
+        const data = await fetchJSON(`${API_BASE}/top/anime?filter=airing&page=1&limit=6`);
+        state.hero = data?.data ?? [];
+        state.heroIndex = 0;
+        renderHeroSlider();
+        restartHeroRotation();
+      } catch (error) {
+        console.error(error);
+        slider.innerHTML = `<div class="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-neutral-400"><span>Unable to load hero content.</span><button class="btn-primary px-4 py-2 text-xs" onclick="location.reload()">Retry</button></div>`;
+      }
+    }
+
+    async function loadLatestAiring() {
+      const grid = document.getElementById('latestGrid');
+      grid.innerHTML = `<div class="glass-panel rounded-3xl p-6 text-sm text-neutral-500">Loading airing anime...</div>`;
+      try {
+        const seasonNow = await fetchJSON(`${API_BASE}/seasons/now?limit=9`);
+        if (!seasonNow?.data?.length) {
+          throw new Error('Empty season list');
+        }
+        state.latest = seasonNow.data;
+      } catch (error) {
+        console.warn('Season endpoint failed, using fallback', error);
+        try {
+          const fallback = await fetchJSON(`${API_BASE}/top/anime?filter=airing&page=2&limit=9`);
+          state.latest = fallback?.data ?? [];
+        } catch (fallbackError) {
+          console.error(fallbackError);
+          grid.innerHTML = `<div class="glass-panel rounded-3xl p-6 text-sm text-neutral-500">Failed to load airing anime.</div>`;
+          return;
+        }
+      }
+      renderLatestGrid();
+    }
+
+    async function loadUpcomingList() {
+      const list = document.getElementById('upcomingList');
+      list.innerHTML = `<li class="text-neutral-500">Loading upcoming list...</li>`;
+      try {
+        const upcoming = await fetchJSON(`${API_BASE}/seasons/upcoming?limit=6`);
+        state.upcoming = upcoming?.data ?? [];
+        renderUpcomingList();
+      } catch (error) {
+        console.error(error);
+        list.innerHTML = `<li class="text-neutral-500">Unable to fetch upcoming anime right now.</li>`;
+      }
+    }
+
+    async function loadBrowseLibrary() {
+      state.browse.loading = true;
+      renderBrowseGrid();
+      let endpoint = `${API_BASE}/top/anime?page=${state.browse.page}&limit=12`;
+      if (state.browse.filter === 'movie') {
+        endpoint = `${API_BASE}/anime?type=movie&order_by=score&sort=desc&page=${state.browse.page}&limit=12&sfw`;
+      }
+      if (state.browse.filter === 'airing') {
+        endpoint = `${API_BASE}/anime?status=airing&order_by=popularity&sort=asc&page=${state.browse.page}&limit=12`;
+      }
+      if (state.browse.filter === 'genre' && state.browse.genre) {
+        endpoint = `${API_BASE}/anime?genres=${state.browse.genre}&order_by=score&sort=desc&page=${state.browse.page}&limit=12`;
+      }
+      try {
+        const payload = await fetchJSON(endpoint);
+        state.browse.items = payload?.data ?? [];
+        state.browse.hasNext = Boolean(payload?.pagination?.has_next_page);
+      } catch (error) {
+        console.error(error);
+        state.browse.items = [];
+        state.browse.hasNext = false;
+      } finally {
+        state.browse.loading = false;
+        renderBrowseGrid();
+      }
+    }
+
+    async function loadWatchCenter(id) {
+      const watchContent = document.getElementById('watchContent');
+      watchContent.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">Loading stream...</div>`;
+      try {
+        const detail = await fetchJSON(`${API_BASE}/anime/${id}/full`);
+        state.watch.anime = detail?.data ?? null;
+        state.watch.selectedEpisode = 1;
+        renderWatchCenter();
+        navigate('watch');
+      } catch (error) {
+        console.error(error);
+        watchContent.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">Unable to load this anime right now.</div>`;
+      }
+    }
+
+    function renderHeroSlider() {
+      const slider = document.getElementById('heroSlider');
+      if (!slider) return;
+      if (!state.hero.length) {
+        slider.innerHTML = `<div class="flex h-full items-center justify-center text-sm text-neutral-400">No hero data available.</div>`;
+        return;
+      }
+      slider.innerHTML = state.hero
+        .map((anime, index) => {
+          const image = anime.images?.jpg?.large_image_url ?? anime.images?.jpg?.image_url;
+          return `
+            <div class="hero-slide absolute inset-0 rounded-3xl ${index === state.heroIndex ? 'opacity-100 z-20' : 'opacity-0 -z-10'}" data-index="${index}" style="background-image:url('${image}'); background-size:cover; background-position:center;">
+              <div class="relative z-10 flex h-full flex-col justify-between p-8">
+                <div class="flex items-center gap-3 text-xs uppercase tracking-widest text-neutral-300">
+                  <span class="rounded-full border border-white/30 px-4 py-1 backdrop-blur">Top Airing</span>
+                  <span>${anime.type || 'Series'}</span>
+                </div>
+                <div class="max-w-2xl space-y-4">
+                  <h1 class="text-3xl font-bold sm:text-4xl">${anime.title}</h1>
+                  <p class="text-sm text-neutral-200">${truncate(anime.synopsis, 180)}</p>
+                  <div class="flex flex-wrap gap-3 text-sm text-neutral-200">
+                    <span>⭐ ${anime.score ?? 'NR'}</span>
+                    <span>${anime.episodes ?? '?'} eps</span>
+                    <span>${anime.status ?? ''}</span>
+                  </div>
+                  <button class="btn-primary px-6 py-3 text-sm" data-watch-id="${anime.mal_id}">Watch Now</button>
+                </div>
+              </div>
+            </div>`;
+        })
+        .join('');
+      const controls = `
+        <div class="pointer-events-none absolute inset-0 rounded-3xl border border-white/10"></div>
+        <div class="absolute inset-x-0 bottom-6 flex items-center justify-center gap-3">
+          ${state.hero
+            .map((_, idx) => `<button class="h-2 w-8 rounded-full ${idx === state.heroIndex ? 'bg-[var(--accent)]' : 'bg-white/30'}" data-hero-index="${idx}" aria-label="Go to slide ${idx + 1}"></button>`)
+            .join('')}
+        </div>
+        <button class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-black/40 p-3" data-hero-control="prev" aria-label="Previous slide">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <button class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-black/40 p-3" data-hero-control="next" aria-label="Next slide">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+        </button>`;
+      slider.insertAdjacentHTML('beforeend', controls);
+      updateHeroSlides();
+    }
+
+    function setHeroIndex(index) {
+      if (!state.hero.length) return;
+      state.heroIndex = (index + state.hero.length) % state.hero.length;
+      updateHeroSlides();
+      restartHeroRotation();
+    }
+
+    function updateHeroSlides() {
+      document.querySelectorAll('#heroSlider .hero-slide').forEach((slide) => {
+        const slideIndex = Number(slide.getAttribute('data-index'));
+        slide.classList.toggle('opacity-100', slideIndex === state.heroIndex);
+        slide.classList.toggle('z-20', slideIndex === state.heroIndex);
+        slide.classList.toggle('-z-10', slideIndex !== state.heroIndex);
+        slide.classList.toggle('opacity-0', slideIndex !== state.heroIndex);
+      });
+      document.querySelectorAll('#heroSlider [data-hero-index]').forEach((dot) => {
+        const dotIndex = Number(dot.getAttribute('data-hero-index'));
+        dot.classList.toggle('bg-[var(--accent)]', dotIndex === state.heroIndex);
+        dot.classList.toggle('bg-white/30', dotIndex !== state.heroIndex);
+      });
+    }
+
+    function restartHeroRotation() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => {
+        setHeroIndex(state.heroIndex + 1);
+      }, 6000);
+    }
+
+    function renderLatestGrid() {
+      const grid = document.getElementById('latestGrid');
+      if (!grid) return;
+      if (!state.latest.length) {
+        grid.innerHTML = `<div class="glass-panel rounded-3xl p-6 text-sm text-neutral-500">No airing anime data available.</div>`;
+        return;
+      }
+      grid.innerHTML = state.latest
+        .map((anime) => {
+          const image = anime.images?.jpg?.large_image_url ?? anime.images?.jpg?.image_url;
+          return `
+            <article class="glass-panel group flex flex-col overflow-hidden rounded-3xl" data-watch-id="${anime.mal_id}">
+              <div class="relative h-48 overflow-hidden">
+                <img src="${image}" alt="${anime.title}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 flex flex-col gap-1">
+                  <span class="text-xs text-[var(--accent)]">${anime.type || 'Series'}</span>
+                  <h3 class="text-lg font-semibold leading-tight">${anime.title}</h3>
+                </div>
+              </div>
+              <div class="flex flex-1 flex-col gap-2 p-4 text-sm text-neutral-300">
+                <p class="line-clamp-2 text-neutral-400">${truncate(anime.synopsis, 110)}</p>
+                <div class="flex items-center gap-4 text-xs text-neutral-400">
+                  <span>⭐ ${anime.score ?? 'NR'}</span>
+                  <span>${anime.episodes ?? '?'} eps</span>
+                  <span>${anime.status ?? ''}</span>
+                </div>
+                <button class="btn-primary mt-auto w-full px-4 py-2 text-sm">Watch Now</button>
+              </div>
+            </article>`;
+        })
+        .join('');
+    }
+
+    function renderUpcomingList() {
+      const list = document.getElementById('upcomingList');
+      if (!list) return;
+      if (!state.upcoming.length) {
+        list.innerHTML = `<li class="text-neutral-500">No upcoming anime found.</li>`;
+        return;
+      }
+      list.innerHTML = state.upcoming
+        .map((anime) => {
+          const date = formatDate(anime.aired?.from);
+          return `
+            <li class="rounded-2xl bg-white/5 p-3" data-watch-id="${anime.mal_id}">
+              <div class="flex items-center justify-between text-xs text-neutral-400">
+                <span>${anime.type || 'Series'}</span>
+                <span>${date}</span>
+              </div>
+              <p class="mt-2 text-sm font-semibold">${anime.title}</p>
+            </li>`;
+        })
+        .join('');
+    }
+
+    function renderGenreTags(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = GENRES
+        .map((genre) => {
+          const isActive = state.browse.filter === 'genre' && state.browse.genre === genre.id;
+          return `<button class="chip rounded-full px-4 py-2 text-xs font-medium ${isActive ? 'active' : ''}" data-genre-id="${genre.id}" data-genre-name="${genre.name}">${genre.name}</button>`;
+        })
+        .join('');
+    }
+
+    function renderBrowseGrid() {
+      const grid = document.getElementById('browseGrid');
+      const summary = document.getElementById('browseSummary');
+      const currentPage = document.getElementById('currentPage');
+      const prevBtn = document.getElementById('prevPage');
+      const nextBtn = document.getElementById('nextPage');
+      if (!grid) return;
+      const filterName = state.browse.filter === 'top' ? 'Top Rated' : state.browse.filter === 'movie' ? 'Movies' : state.browse.filter === 'airing' ? 'Airing' : state.browse.genreName || 'Genres';
+      summary.textContent = `Now showing: ${filterName} • Page ${state.browse.page}`;
+      currentPage.textContent = state.browse.page;
+      prevBtn.disabled = state.browse.page === 1 || state.browse.loading;
+      nextBtn.disabled = !state.browse.hasNext || state.browse.loading;
+      document.querySelectorAll('[data-browse-filter]').forEach((btn) => {
+        const active = btn.getAttribute('data-browse-filter') === state.browse.filter;
+        btn.classList.toggle('active', active);
+      });
+      renderGenreTags('browseGenreTags');
+      if (state.browse.loading) {
+        grid.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">Loading titles...</div>`;
+        return;
+      }
+      if (!state.browse.items.length) {
+        grid.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">Nothing to display. Try another filter.</div>`;
+        return;
+      }
+      grid.innerHTML = state.browse.items
+        .map((anime) => {
+          const image = anime.images?.jpg?.large_image_url ?? anime.images?.jpg?.image_url;
+          return `
+            <article class="glass-panel flex h-full flex-col overflow-hidden rounded-3xl" data-watch-id="${anime.mal_id}">
+              <div class="relative h-48 overflow-hidden">
+                <img src="${image}" alt="${anime.title}" class="h-full w-full object-cover transition-transform duration-500 hover:scale-105" loading="lazy" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+                <div class="absolute bottom-3 left-3">
+                  <span class="text-xs uppercase tracking-wide text-[var(--accent)]">${anime.type || 'Series'}</span>
+                  <h3 class="text-lg font-semibold leading-tight">${anime.title}</h3>
+                </div>
+              </div>
+              <div class="flex flex-1 flex-col gap-3 p-5">
+                <p class="text-sm text-neutral-400">${truncate(anime.synopsis, 120)}</p>
+                <div class="flex flex-wrap gap-4 text-xs text-neutral-400">
+                  <span>⭐ ${anime.score ?? 'NR'}</span>
+                  <span>${anime.episodes ?? '?'} eps</span>
+                  <span>${anime.status ?? ''}</span>
+                </div>
+                <button class="btn-primary mt-auto w-full px-4 py-2 text-sm">Watch Now</button>
+              </div>
+            </article>`;
+        })
+        .join('');
+    }
+
+    function renderWatchCenter() {
+      const container = document.getElementById('watchContent');
+      if (!container) return;
+      if (!state.watch.anime) {
+        container.innerHTML = `
+          <div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">Pick an anime from Home or Browse to start the simulcast.</div>
+          <div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">Episode list populates after a title loads.</div>`;
+        return;
+      }
+      const anime = state.watch.anime;
+      const trailer = anime.trailer?.embed_url;
+      const genres = anime.genres?.map((g) => g.name).join(', ') || 'Genres unknown';
+      const studios = anime.studios?.map((s) => s.name).join(', ') || 'N/A';
+      const totalEpisodes = anime.episodes ?? 12;
+      const episodes = Array.from({ length: totalEpisodes }, (_, i) => i + 1);
+      container.innerHTML = `
+        <div class="glass-panel space-y-5 rounded-3xl p-5">
+          <div class="aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black/50">
+            ${trailer ? `<iframe src="${trailer}" title="${anime.title} trailer" class="h-full w-full" allowfullscreen></iframe>` : `<video controls src="${SAMPLE_VIDEO}" class="h-full w-full" poster="${anime.images?.jpg?.large_image_url ?? ''}"></video>`}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p class="text-sm uppercase tracking-widest text-[var(--accent)]">Now Playing</p>
+              <h2 class="text-2xl font-semibold">${anime.title}</h2>
+            </div>
+            <div class="rounded-full bg-white/5 px-4 py-2 text-sm text-neutral-300">Episode ${state.watch.selectedEpisode}</div>
+          </div>
+          <p class="text-sm leading-relaxed text-neutral-300">${anime.synopsis || 'No synopsis available.'}</p>
+          <div class="grid gap-4 text-sm text-neutral-300 sm:grid-cols-2">
+            <div>
+              <p class="text-neutral-500">Score</p>
+              <p class="text-lg font-semibold">${anime.score ?? 'NR'}</p>
+            </div>
+            <div>
+              <p class="text-neutral-500">Studio</p>
+              <p>${studios}</p>
+            </div>
+            <div>
+              <p class="text-neutral-500">Status</p>
+              <p>${anime.status ?? 'Unknown'}</p>
+            </div>
+            <div>
+              <p class="text-neutral-500">Genres</p>
+              <p>${genres}</p>
+            </div>
+          </div>
+        </div>
+        <aside class="glass-panel flex flex-col rounded-3xl p-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">Episodes</h3>
+            <span class="text-xs text-neutral-400">${totalEpisodes} total</span>
+          </div>
+          <div class="mt-4 grid max-h-[520px] gap-2 overflow-y-auto text-sm">
+            ${episodes
+              .map((episode) => `<button class="rounded-2xl border border-white/10 px-4 py-3 text-left transition ${episode === state.watch.selectedEpisode ? 'bg-[var(--accent)]/15 text-[var(--accent)]' : 'bg-white/5 hover:border-[var(--accent)]/60'}" data-episode-number="${episode}">
+                <p class="text-xs uppercase tracking-widest text-neutral-400">Episode ${episode}</p>
+                <p class="text-sm">${anime.title} — Part ${episode}</p>
+              </button>`)
+              .join('')}
+          </div>
+        </aside>`;
+    }
+
+    function renderSearchResults() {
+      const grid = document.getElementById('searchResults');
+      if (!grid) return;
+      if (state.search.loading) {
+        grid.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">Searching "${state.search.query}"...</div>`;
+        return;
+      }
+      if (!state.search.query) {
+        grid.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-sm text-neutral-400">Use the search bar to explore the multiverse.</div>`;
+        return;
+      }
+      if (!state.search.results.length) {
+        grid.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-neutral-400">No results for "${state.search.query}".</div>`;
+        return;
+      }
+      grid.innerHTML = state.search.results
+        .map((anime) => {
+          const image = anime.images?.jpg?.large_image_url ?? anime.images?.jpg?.image_url;
+          return `
+            <article class="glass-panel flex h-full flex-col overflow-hidden rounded-3xl" data-watch-id="${anime.mal_id}">
+              <div class="relative h-48 overflow-hidden">
+                <img src="${image}" alt="${anime.title}" class="h-full w-full object-cover" loading="lazy" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent"></div>
+                <div class="absolute bottom-3 left-3">
+                  <span class="text-xs uppercase tracking-wide text-[var(--accent)]">${anime.type || 'Series'}</span>
+                  <h3 class="text-lg font-semibold leading-tight">${anime.title}</h3>
+                </div>
+              </div>
+              <div class="flex flex-1 flex-col gap-3 p-5">
+                <p class="text-sm text-neutral-400">${truncate(anime.synopsis, 110)}</p>
+                <div class="flex flex-wrap gap-4 text-xs text-neutral-400">
+                  <span>⭐ ${anime.score ?? 'NR'}</span>
+                  <span>${anime.episodes ?? '?'} eps</span>
+                </div>
+                <button class="btn-primary mt-auto w-full px-4 py-2 text-sm">Watch Now</button>
+              </div>
+            </article>`;
+        })
+        .join('');
+    }
+
+    function truncate(text = '', limit = 100) {
+      if (!text) return 'Synopsis unavailable.';
+      return text.length > limit ? `${text.slice(0, limit)}…` : text;
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return 'TBA';
+      try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch (error) {
+        return 'TBA';
+      }
+    }
+  </script>
+</body>
+</html>
